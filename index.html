@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>PPWR欧盟符合性声明生成器</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f0;--panel:#fff;--ink:#14211c;--muted:#5b6b64;--line:#d5ded9;--brand:#0b4f3a;--brand2:#0e6b4f;--accent:#c9a227;--soft:#e6f0eb;--warn:#fff4d6;--warnink:#6b5200;--bad:#b42318;--ok:#0e6b4f;--input:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--panel:#16211c;--ink:#e8f0ec;--muted:#a7b8b0;--line:#2a3a33;--brand:#123f31;--brand2:#2a9d77;--soft:#1b2c25;--warn:#332a10;--warnink:#f0d27a;--input:#0f1a15}}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input:not([type=checkbox]){min-height:40px}button{cursor:pointer;font:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 18px 56px}
+.hero{background:var(--brand);color:#fff;border-radius:18px;padding:28px 30px;display:grid;grid-template-columns:1.5fr .7fr;gap:24px}
+.hero h1{font-size:clamp(24px,3.4vw,38px);line-height:1.2;margin:6px 0 10px}
+.eyebrow{color:#bfe3d4;font-size:13px;letter-spacing:.08em}
+.hero p{color:#d7e8e0;line-height:1.7;margin:0;max-width:760px}
+.hero .facts{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:16px;font-size:14px;line-height:1.9}
+.hero a{color:#fff}
+.alert{background:var(--warn);color:var(--warnink);border-radius:12px;padding:14px 18px;margin:16px 0;line-height:1.7;font-size:14.5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 20px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 4px}.card h3{font-size:15px;margin:18px 0 8px}
+.hint{color:var(--muted);font-size:13px;line-height:1.65;margin:4px 0 12px}
+label.f{display:block;font-size:13.5px;font-weight:600;margin:12px 0 5px}
+.req{color:var(--bad)}
+input[type=text],input[type=date],input[type=number],input[type=url],select,textarea{width:100%;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:9px;padding:9px 11px;font:inherit;font-size:14.5px}
+textarea{min-height:74px;resize:vertical;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{background:var(--brand2);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700}
+.btn2{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-weight:600}
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--brand2)}
+.check b{font-size:14px}.check span{display:block;color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:2px}
+.mat{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.mat .row2{gap:8px}
+.sticky{position:sticky;top:14px}
+.paper{background:#fff;color:#111;border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.14);padding:42px 44px;font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.55;min-height:700px}
+.paper h2{text-align:center;font-size:19px;letter-spacing:.02em;margin:0 0 4px;text-transform:uppercase}
+.paper .sub{text-align:center;color:#444;font-size:12.5px;margin-bottom:22px}
+.paper .pt{margin:13px 0}.paper .lab{font-weight:700}
+.paper .val{white-space:pre-wrap;word-break:break-word}
+.paper .empty{color:#b42318;font-style:italic}
+.paper table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
+.paper th,.paper td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}
+.sig{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sigline{border-bottom:1px solid #111;height:52px}
+#validation{font-size:14px;line-height:1.7}
+#validation li{margin:3px 0}.bad{color:var(--bad)}.ok{color:var(--ok);font-weight:700}
+#parseResult{font-size:13.5px;line-height:1.7;margin-top:10px}
+.labels{display:flex;flex-wrap:wrap;gap:12px}
+.label{background:#fff;color:#111;border:1.5px solid #111;border-radius:6px;padding:10px 12px;display:flex;gap:12px;align-items:center;font-size:12px;line-height:1.45}
+.label .qr{width:74px;height:74px;flex:none}
+.qr-fail{display:grid;place-items:center;text-align:center;border:2px solid #b42318;color:#b42318;background:#fff1f0;font-size:11px;line-height:1.4;padding:4px}
+.qr-warn{background:#fff1f0;color:#8f1d14;border:1.5px solid #b42318;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.65;margin-bottom:12px}
+.label b{font-size:13px}
+footer{margin-top:26px;background:var(--brand);color:#d7e8e0;border-radius:16px;padding:24px 28px;line-height:1.8}
+footer b{color:#fff}footer a{color:#fff}
+.hidden{display:none!important}
+.check.locked{opacity:.62;background:var(--soft);cursor:not-allowed}
+.gate{display:inline-block!important;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:1px}
+.gate.open{background:var(--soft);color:var(--brand2)}
+.gate.shut{background:var(--warn);color:var(--warnink)}
+.info-row{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--soft)}
+.info-row b{font-size:14px}.info-row span{display:block;color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:2px}
+#roleResult{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:12px;font-size:14px;line-height:1.75;background:var(--soft)}
+#roleResult:empty{display:none}
+#gateInfo{font-size:13.5px;line-height:1.7;background:var(--warn);color:var(--warnink);border-radius:10px;padding:10px 13px;margin:8px 0}
+ul{padding-left:20px;line-height:1.8;font-size:14.5px}
+a{color:var(--brand2)}
+details{margin-top:10px}summary{min-height:36px;cursor:pointer;font-weight:600;padding:6px 0}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12.5px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.sticky{position:static}.hero{grid-template-columns:1fr}.paper{padding:28px 20px;min-height:0}}
+@media(max-width:560px){.row2{grid-template-columns:1fr}.sig{grid-template-columns:1fr}.wrap{padding:12px 10px 48px}.hero{padding:20px}}
+@media print{body{background:#fff}.wrap{padding:0;max-width:none}.hero,.alert,.tabs,footer,.no-print{display:none!important}.grid{display:block}.card{border:0;padding:0}.paper{box-shadow:none;padding:10mm 5mm;min-height:0}
+body.print-label #tab-decl{display:none!important}body.print-doc #tab-label{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div>
+<div class="eyebrow">上海浦巍企业管理咨询有限公司 · SHANGHAI PUWEI</div>
+<h1>PPWR 欧盟符合性声明生成器</h1>
+<p>按法规 (EU) 2025/40 第 39 条与附件 VIII 的示范结构，把客户确认的信息整理成可签署的欧盟符合性声明（EU Declaration of Conformity）。中文填写，声明固定文本可选英语、德语、法语、意大利语、西班牙语、荷兰语、波兰语 7 种语言；另附第 15 条制造商识别标签工具。</p>
+</div>
+<div class="facts"><b>使用顺序</b><br>1. 粘贴客户信息自动填写，或手工填写<br>2. 核对完整性面板与证据清单<br>3. 下载声明，签署并与技术文件一并保存<br><a href="https://eur-lex.europa.eu/eli/reg/2025/40" target="_blank" rel="noopener">EUR-Lex 法规 (EU) 2025/40 原文</a></div>
+</header>
+
+<div class="alert"><b>一份声明只对应一种包装类型。</b>销售包装、组合包装、运输包装、服务包装若属于不同包装类型，应分别出具声明——例如带标签的销售罐与带缓冲材料的运输纸箱不能合并成一份。同一包装规格供多个产品使用时，可在同一份声明中列出全部关联 SKU。</div>
+
+<nav class="tabs" role="tablist">
+<button id="t-decl" aria-selected="true" onclick="showTab('decl')">符合性声明</button>
+<button id="t-label" aria-selected="false" onclick="showTab('label')">第 15 条识别标签</button>
+<button id="t-evidence" aria-selected="false" onclick="showTab('evidence')">技术文件与证据清单</button>
+</nav>
+
+<!-- ============ DECLARATION ============ -->
+<section id="tab-decl">
+<div class="grid">
+<div class="no-print">
+
+<div class="card">
+<h2>客户信息自动填写</h2>
+<p class="hint">把客户发来的信息整段粘贴进来：支持 JSON，也支持「字段名：内容」逐行文本（中文或英文，如 <code>制造商名称：…</code>、<code>Packaging ID: …</code>）。工具只填入能识别的内容，缺失项会明确列出，绝不替客户编造。填写内容只留在本次打开的页面里，不上传、不保存；关页面前请用「导出 JSON」留底，下次可再导入。</p>
+<textarea id="paste" style="min-height:130px" placeholder="示例：&#10;声明编号：DOC-2026-001&#10;包装编号：PK-BOX-M-01&#10;制造商名称：Example Packaging Co., Ltd.&#10;制造商地址：…&#10;包装描述：…"></textarea>
+<div class="btns">
+<button class="btn" onclick="parsePaste()">识别并自动填写</button>
+<button class="btn2" onclick="document.getElementById('jsonFile').click()">导入 JSON 文件</button>
+<input type="file" id="jsonFile" accept=".json,application/json" class="hidden">
+<button class="btn2" onclick="exportJSON()">导出 JSON</button>
+<button class="btn2" onclick="fillSample()">填入虚构示例</button>
+<button class="btn2" onclick="resetAll()">清空重填</button>
+</div>
+<div id="parseResult" aria-live="polite"></div>
+<details><summary>可识别的字段名</summary><p class="hint">声明编号、包装编号/包装唯一标识、标识类型、制造商名称、制造商地址、电子联系方式/邮箱、授权代表名称、授权代表地址、包装类别、一次性/可重复使用、包装描述、关联产品/SKU、批号/序列号、尺寸、目标国家、声明语言、其他欧盟法规、协调标准/技术规范、公告机构、附加信息、技术文件编号、EPR 注册号、签署地点、签署日期、签署人、职务。英文对应名（Declaration No.、Packaging ID、Manufacturer name 等）同样可识别。让 Muse 在聊天里把客户资料整理成 JSON 后，在此导入即可。</p></details>
+</div>
+
+<div class="card">
+<h2>1 · 声明与包装标识</h2>
+<p class="hint">附件 VIII 标题与第 1 项。声明编号是这份文件本身的编号；包装唯一标识指向包装规格本身，不是产品 SKU，也没有机构统一分配，由企业自行设定、保证唯一且日后可追溯。</p>
+<div class="row2">
+<div><label class="f" for="declNo">声明编号 <span class="req">*</span></label><input type="text" id="declNo" placeholder="如 DOC-2026-014"></div>
+<div><label class="f" for="packId">包装唯一标识 <span class="req">*</span></label><input type="text" id="packId" placeholder="如 PK-BOX-M-2026-01"></div>
+</div>
+<label class="f" for="idType">标识类型</label>
+<select id="idType"><option value="">—</option><option>类型 / Type</option><option>批次 / Batch</option><option>序列号 / Serial</option><option>其他标识 / Other identifier</option></select>
+</div>
+
+<div class="card">
+<h2>2 · 制造商与授权代表</h2>
+<p class="hint">附件 VIII 第 2 项。角色别混淆：<b>制造商</b>（manufacturer）完成合格评定并出具声明、承担全部责任；<b>进口商</b>把欧盟外包装投放欧盟市场前须确保制造商已完成评定与声明，若以自己名义投放或改变包装则按制造商论；<b>分销商</b>以核查义务为主；<b>生产者</b>（producer）是 EPR 注册与付费语境下的角色。此处授权代表指<b>第 17 条</b>制造商授权代表，不是第 45 条 EPR 授权代表；EPR 注册号只能作为附加信息。</p>
+<h3>先分流：谁才是制造商、谁来签声明？</h3>
+<p class="hint">中国客户最容易误判的一步。第 3(1)(13) 条下，制造商不只看谁实际加工：<b>以自己名义或商标委托设计/制造包装或带包装产品的品牌方，通常就是制造商</b>，即使工厂是别人。选最接近的情形，工具给出初步结论（不印入声明，复杂供应链请人工复核）。</p>
+<label class="f" for="roleScenario">本企业在这一种包装里最接近哪种情形？</label>
+<select id="roleScenario"><option value="">— 请选择 —</option>
+<option value="brand">本企业品牌：委托他人生产包装/产品，印本企业名义或商标（贴牌、代工采购）</option>
+<option value="own">本企业自产包装或带包装产品，并以自己名义投放市场</option>
+<option value="oem">给客户品牌代工：包装/产品印客户的名义或商标</option>
+<option value="empty">供应空包装或包装材料给灌装商/品牌方，不印本企业品牌</option>
+<option value="import">从欧盟外进口他人品牌的包装/带包装产品，投放欧盟市场</option>
+<option value="distribute">在欧盟内采购后转售/分销</option>
+</select>
+<label class="f" for="roleModify">本企业是否以自己名义或商标投放，或改动包装到可能影响符合性？（第 21 条）</label>
+<select id="roleModify"><option value="">— 不确定 / 不适用 —</option><option value="yes">是</option><option value="no">否</option></select>
+<label class="f" for="roleMicro">品牌方是否为微型企业，且包装供应商位于同一成员国？（第 3(1)(13) 条例外）</label>
+<select id="roleMicro"><option value="">— 不确定 / 不适用 —</option><option value="yes">是，两项都满足</option><option value="no">否</option></select>
+<div id="roleResult" aria-live="polite"></div>
+<label class="f" for="role">分流结论角色（自动带入，可手工改；仅作指引，不印入声明）</label>
+<select id="role"><option value="">— 请选择 —</option><option value="mfr">制造商 manufacturer</option><option value="supplier">包装/材料供应商 supplier（第 16 条）</option><option value="imp">进口商 importer</option><option value="dist">分销商 distributor</option><option value="prod">生产者 producer（EPR，与上列角色可重叠）</option></select>
+<p class="hint" id="roleHint"></p>
+<label class="f" for="mfrName">制造商法定名称 <span class="req">*</span></label><input type="text" id="mfrName">
+<label class="f" for="mfrAddress">制造商地址 <span class="req">*</span></label><textarea id="mfrAddress" placeholder="街道、邮编、城市、国家（仅邮政信箱通常不够）"></textarea>
+<label class="f" for="mfrContact">电子联系方式</label><input type="text" id="mfrContact" placeholder="邮箱或网址">
+<div class="row2">
+<div><label class="f" for="repName">第 17 条授权代表名称（如已指定）</label><input type="text" id="repName"></div>
+<div><label class="f" for="repAddress">授权代表地址</label><input type="text" id="repAddress"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>3 · 包装描述（可追溯）</h2>
+<p class="hint">附件 VIII 第 4 项。自由文本按输入原样印入声明——第 39(2) 条要求声明使用目标成员国要求的语言，描述、材料名等自由文本须由您译成目标语言后再填。</p>
+<div class="row2">
+<div><label class="f" for="category">包装类别</label><select id="category"><option value="">—</option><option value="sales">销售包装</option><option value="grouped">组合包装</option><option value="transport">运输包装（含电商）</option><option value="service">服务包装</option><option value="primary">初级生产包装</option></select></div>
+<div><label class="f" for="reuse">一次性 / 可重复使用</label><select id="reuse"><option value="">—</option><option value="single">一次性包装</option><option value="reusable">可重复使用包装</option></select></div>
+</div>
+<label class="f" for="description">包装描述 <span class="req">*</span></label><textarea id="description" placeholder="材料、结构、用途，足以让监管机构识别这一种包装"></textarea>
+<div class="row2">
+<div><label class="f" for="dimensions">尺寸 / 规格</label><input type="text" id="dimensions" placeholder="如 320 × 220 × 140 mm"></div>
+<div><label class="f" for="batch">批号 / 序列号</label><input type="text" id="batch" placeholder="如 2026-08"></div>
+</div>
+<label class="f" for="skus">关联产品 / SKU</label><textarea id="skus" placeholder="同一包装规格适用的全部 SKU，每行一个或逗号分隔；很多时可引用注明日期的附件清单"></textarea>
+<h3>组成部分与材料</h3>
+<p class="hint">逐个组件一行；同一包装系列多种尺寸时填实际重量，不填平均值。证据引用填供应商声明或检测报告编号。</p>
+<div id="materials"></div>
+<button class="btn2" onclick="addMat()">＋ 添加组件</button>
+</div>
+
+<div class="card">
+<h2>4 · 目标市场与声明语言</h2>
+<p class="hint">本工具固定文本支持 7 种语言：英语、德语、法语、意大利语、西班牙语、荷兰语、波兰语。选目标国家会自动匹配语言；该国要求其他语言时会有提示——请勿把英语版当作通用版提交，法律没有规定通用语言。</p>
+<div class="row2">
+<div><label class="f" for="country">目标欧盟国家</label><select id="country"></select></div>
+<div><label class="f" for="lang">声明语言</label><select id="lang">
+<option value="en">English 英语</option><option value="de">Deutsch 德语</option><option value="fr">Français 法语</option><option value="it">Italiano 意大利语</option><option value="es">Español 西班牙语</option><option value="nl">Nederlands 荷兰语</option><option value="pl">Polski 波兰语</option></select></div>
+</div>
+<p class="hint" id="langWarn" style="color:var(--warnink);font-weight:600"></p>
+</div>
+
+<div class="card">
+<h2>5 · 适用的第 5–12 条要求</h2>
+<p class="hint">第 39(1) 条：声明须表明已证实满足第 5 至 12 条中<b>适用于该包装</b>的要求。工具按适用时点<b>硬门控</b>：未到适用期的项目锁定、不能勾选，也不会印入声明——对未生效要求提前声明，等于签了一份没有依据的声明。已解锁的项目也只在技术文件确有证据时才勾。</p>
+<div id="gateInfo" aria-live="polite"></div>
+<div id="articles"></div>
+<label class="f" for="otherActs">其他适用的欧盟法规（附件 VIII 第 5 项，仅填已确认适用的）</label>
+<textarea id="otherActs" placeholder="如食品接触材料 Regulation (EC) No 1935/2004；没有则留空"></textarea>
+<label class="f" for="standards">协调标准 / 通用规范 / 其他技术规范 <span class="req">*</span></label>
+<textarea id="standards" placeholder="填实际采用的标准或技术规范及版本。注意：旧指令 94/62/EC 下的 EN 13427–13432 等标准不自动给 PPWR 带来符合性推定，不要照抄预填；无协调标准时写明实际采用的技术规范与评定依据"></textarea>
+<label class="f" for="notifiedMode">公告机构（附件 VIII 第 7 项）</label>
+<select id="notifiedMode"><option value="na">不适用（附件 VII 模式 A 内部生产控制，无公告机构介入）</option><option value="yes">有公告机构介入</option></select>
+<div id="notifiedWrap" class="hidden"><label class="f" for="notified">公告机构名称、地址、编号、介入内容与证书</label><textarea id="notified"></textarea></div>
+</div>
+
+<div class="card">
+<h2>6 · 附加信息与签署</h2>
+<label class="f" for="techRef">技术文件编号 / 版本（附件 VII）</label><input type="text" id="techRef" placeholder="如 TF-PK-BOX-M-2026-01 v1.0">
+<label class="f" for="epr">EPR 注册号（可选，仅作附加信息，如 LUCID / IDU / BDO）</label><input type="text" id="epr">
+<label class="f" for="additional">附加信息（附件 VIII 第 8 项）</label><textarea id="additional"></textarea>
+<div class="row2">
+<div><label class="f" for="place">签署地点 <span class="req">*</span></label><input type="text" id="place"></div>
+<div><label class="f" for="date">签署日期 <span class="req">*</span></label><input type="date" id="date"></div>
+</div>
+<div class="row2">
+<div><label class="f" for="signName">签署人姓名 <span class="req">*</span></label><input type="text" id="signName"></div>
+<div><label class="f" for="signFunc">职务 <span class="req">*</span></label><input type="text" id="signFunc"></div>
+</div>
+</div>
+</div>
+
+<div class="sticky">
+<div class="card no-print">
+<h2>完整性检查</h2>
+<div id="validation" aria-live="polite"></div>
+<label class="check"><input type="checkbox" id="draftOk"><span style="color:var(--ink)"><b>草稿模式</b><span>信息不完整时也允许下载（文件仍是草稿，不能签署投放市场）</span></span></label>
+<div class="btns">
+<button class="btn" onclick="downloadDoc()">下载声明 .doc</button>
+<button class="btn2" onclick="downloadHTML()">下载可打印 HTML</button>
+<button class="btn2" onclick="copyText()">复制纯文本</button>
+<button class="btn2" onclick="printMode('doc')">打印 / 存 PDF 视图</button>
+</div>
+<p class="hint" id="dlMsg"></p>
+<p class="hint">「打印 / 存 PDF 视图」只显示声明本身，再用浏览器或系统的打印功能存为 PDF；下载的 HTML 打开后同样可打印成 PDF。</p>
+</div>
+<div class="paper" id="paper"></div>
+<button class="btn2 no-print hidden" id="backBtn" onclick="exitPrint()" style="margin-top:14px">返回填写</button>
+</div>
+</div>
+</section>
+
+<!-- ============ LABEL ============ -->
+<section id="tab-label" class="hidden">
+<div class="grid">
+<div class="no-print">
+<div class="card">
+<h2>第 15 条制造商识别标签</h2>
+<p class="hint">第 15(5)–(6) 条：包装上（或通过数字载体）须标明包装的识别信息，以及制造商名称/注册商号或注册商标、邮政地址和电子联系方式；进口商另有第 18 条标识义务。这与<b>第 12 条</b>统一的包装分类/回收标签是两回事——第 12 条标签须等实施法案的统一规格，本工具不生成。</p>
+<p class="hint">包装标识、制造商名称、地址、电子联系方式自动取自声明表单；在声明页改动后这里同步更新。</p>
+<label class="f" for="trademark">注册商标（可选，替代或补充名称）</label><input type="text" id="trademark">
+<label class="f" for="impName">进口商名称（如适用）</label><input type="text" id="impName">
+<label class="f" for="impAddress">进口商邮政地址与电子联系方式</label><textarea id="impAddress"></textarea>
+<label class="f" for="qrUrl">二维码链接（可选；留空则编码识别与联系文本）</label><input type="url" id="qrUrl" placeholder="https://…">
+<div class="row2">
+<div><label class="f" for="labelSize">标签尺寸</label><select id="labelSize"><option value="70x40">70 × 40 mm</option><option value="100x60">100 × 60 mm</option><option value="50x30">50 × 30 mm</option><option value="100x100">100 × 100 mm</option></select></div>
+<div><label class="f" for="labelCopies">每页份数</label><input type="number" id="labelCopies" value="6" min="1" max="24"></div>
+</div>
+<div class="btns">
+<button class="btn" onclick="renderLabels()">生成标签</button>
+<button class="btn2" onclick="printMode('label')">打印 / 存 PDF 视图</button>
+<button class="btn2" onclick="copyLabel()">复制印刷文本</button>
+</div>
+<p class="hint" id="labelMsg"></p>
+</div>
+</div>
+<div>
+<div class="card"><h2 class="no-print">标签预览</h2><div id="qrWarn" class="qr-warn hidden" role="alert"></div><div class="labels" id="labels"></div>
+<button class="btn2 no-print hidden" id="backBtn2" onclick="exitPrint()" style="margin-top:14px">返回填写</button></div>
+</div>
+</div>
+</section>
+
+<!-- ============ EVIDENCE ============ -->
+<section id="tab-evidence" class="hidden">
+<div class="card">
+<h2>声明背后的技术文件（附件 VII）</h2>
+<p class="hint">声明本身不等于证据。合格评定按第 38 条与附件 VII 模式 A（内部生产控制）进行，技术文件与声明分开编制、一并保存，监管机构提出合理要求时提供。</p>
+<ul>
+<li><b>保存期限：</b>一次性包装自投放市场起 <b>5 年</b>，可重复使用包装 <b>10 年</b>（第 15(3) 条），声明与技术文件同此。</li>
+<li><b>持续更新：</b>包装设计、特性、所用标准或产品清单变化时重新评定并更新声明（第 39(2) 条），注明版本与日期。</li>
+<li><b>物质证据（第 5 条）：</b>供应商材料声明、铅/镉/汞/六价铬总量限值资料；食品接触包装另备 PFAS 限值证据。</li>
+<li><b>材料与重量：</b>各组件材料、重量、供应商信息，与声明第 4 项一致。</li>
+<li><b>按适用项备：</b>可回收性评定（第 6 条）、塑料再生含量计算与证明（第 7 条）、可堆肥证明（第 9 条）、最小化评定（第 10 条）、可重复使用设计与系统说明（第 11 条）、标签稿（第 12 / 15 条）。</li>
+<li><b>供应商信息：</b>向包装/材料供应商索取书面信息并归档，口头保证不够。</li>
+<li><b>多法规时：</b>同一包装或产品受多部要求欧盟符合性声明的法规管辖时，原则上出具单一声明并列明各法规（第 39(3) 条）。</li>
+</ul>
+<p class="hint">法规原文：<a href="https://eur-lex.europa.eu/eli/reg/2025/40" target="_blank" rel="noopener">Regulation (EU) 2025/40 — EUR-Lex</a>。各项要求的适用日期与后续授权/实施法案以原文及欧盟委员会最新发布为准。</p>
+</div>
+<div class="card">
+<h2>常见问题</h2>
+<h3>每个产品都要一份声明吗？</h3><p class="hint">不。声明对应包装类型/规格：多个产品用完全相同的包装，一份声明列全部 SKU 即可；包装组合不同才需要新标识与新声明。</p>
+<h3>从欧盟外进口，谁负责？</h3><p class="hint">进口商投放市场前须确保欧盟外制造商已完成合格评定并出具声明，并保存声明副本；以自己名义投放或改变包装的，按制造商承担义务。</p>
+<h3>必须送实验室检测吗？</h3><p class="hint">模式 A 是内部生产控制，不自动要求第三方检测；但声明说的每一项都要有技术文件支持，供应商书面信息是主要依据之一，存疑时再检测。</p>
+<h3>重金属限值是新的吗？</h3><p class="hint">铅、镉、汞、六价铬总量限制自旧包装指令 94/62/EC 时代已有，PPWR 沿用并新增食品接触包装 PFAS 等要求。</p>
+</div>
+</section>
+
+<footer>
+<b>需要人工复核？</b> 上海浦巍企业管理咨询有限公司可协助核对包装分类、适用条款、供应商证据与技术文件，再定稿声明。<br>
+李老师 <a href="tel:18964668647">18964668647</a> · 021-6891 0198 · <a href="mailto:info@puweizx.com">info@puweizx.com</a> · www.puweizx.com<br>
+<span style="font-size:13px">免责声明：本工具只把使用者确认的信息按附件 VIII 结构排版，不验证包装是否真正符合 PPWR，也不构成法律意见；声明的真实性与合规责任由制造商及签署人承担（第 39(4) 条）。</span>
+</footer>
+</div>
+
+<script>
+/* QR Code Generator for JavaScript v1.4.4 — Copyright (c) 2009 Kazuhiko Arase,
+   MIT license (https://github.com/kazuhikoarase/qrcode-generator).
+   Inlined so labels work offline and never depend on a CDN.
+   "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+</script>
+<script>
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var COUNTRIES=[["","— 请选择 —",null],["德国 Deutschland","de","de"],["奥地利 Österreich","at","de"],["法国 France","fr","fr"],["卢森堡 Luxembourg","lu","fr"],["比利时 België/Belgique","be","nl"],["荷兰 Nederland","nl","nl"],["意大利 Italia","it","it"],["西班牙 España","es","es"],["波兰 Polska","pl","pl"],["爱尔兰 Ireland","ie","en"],["马耳他 Malta","mt","en"],["葡萄牙 Portugal","pt",null],["捷克 Česko","cz",null],["斯洛伐克 Slovensko","sk",null],["匈牙利 Magyarország","hu",null],["罗马尼亚 România","ro",null],["保加利亚 България","bg",null],["希腊 Ελλάδα","gr",null],["克罗地亚 Hrvatska","hr",null],["斯洛文尼亚 Slovenija","si",null],["丹麦 Danmark","dk",null],["瑞典 Sverige","se",null],["芬兰 Suomi","fi",null],["爱沙尼亚 Eesti","ee",null],["拉脱维亚 Latvija","lv",null],["立陶宛 Lietuva","lt",null],["塞浦路斯 Κύπρος","cy",null]];
+$("country").innerHTML=COUNTRIES.map(function(c){return '<option value="'+c[1]+'">'+c[0]+'</option>'}).join("");
+
+/* Applicability gating (Regulation (EU) 2025/40). "from" is the earliest date
+   the requirement can apply; entries with act=1 may start later if the
+   Commission delegated/implementing act is late, so reaching the date only
+   unlocks the box - the act must still be confirmed before ticking.
+   Article 8 is deliberately NOT in this list: it binds the Commission only. */
+var ARTICLES=[
+["5","第 5 条 — 物质要求","2026 年 8 月 12 日起适用；重金属总量限值，食品接触包装另有 PFAS 限值。证据：供应商材料声明 / 检测资料。","2026-08-12",0],
+["6(1)","第 6(1) 条 — 可回收的一般要求","2026 年 8 月 12 日起：包装应可回收。勾选只印 6(1)，不含 2030 年的 A–C 等级；技术文件须说明材料与设计的可回收依据，证据不足不要勾。","2026-08-12",0],
+["6(2)–(3)","第 6(2)–(3) 条 — 可回收性等级 A–C","最早 2030 年 1 月 1 日，或设计回收授权法案生效后 24 个月，取较晚者。法案与评定方法未定前不能声明等级。","2030-01-01",1],
+["7","第 7 条 — 塑料包装最低再生含量","最早 2030 年 1 月 1 日分档适用，或计算方法实施法案生效后 3 年，取较晚者；仅塑料部分相关。证据：再生含量计算与证明。","2030-01-01",1],
+["9","第 9 条 — 可堆肥包装","特定包装 2028 年 2 月 12 日起须可堆肥。此前自愿宣称可堆肥不等于第 9 条已适用，证明先留技术文件、宣称另行核。","2028-02-12",0],
+["10","第 10 条 — 包装最小化","2030 年 1 月 1 日起。证据：最小化评定（性能标准逐项说明）。此前可先做评定准备，但不印入声明。","2030-01-01",0],
+["11","第 11 条 — 可重复使用包装","2026 年 8 月 12 日起；仅真正设计为重复使用并有再使用系统的包装。一次性包装自动锁定。","2026-08-12",0],
+["12","第 12 条 — 统一标签标识","最早 2028 年 8 月 12 日，或统一标签实施法案生效后 24 个月，取较晚者。规格未定前不能声明已满足（第 15 条制造商识别标识是另一回事，见标签页）。","2028-08-12",1]];
+$("articles").innerHTML=ARTICLES.map(function(a){return '<label class="check" data-row="'+a[0]+'"><input type="checkbox" data-art="'+a[0]+'" onchange="render()"><span style="color:var(--ink)"><b>'+a[1]+'</b><span class="gate" data-gate="'+a[0]+'"></span><span>'+a[2]+'</span></span></label>'}).join("")+
+'<div class="info-row"><b>第 8 条 — 生物基原料：对经营者无义务，不评估、不勾选、不印入声明</b><span>第 8 条只约束欧盟委员会：2028 年 2 月 12 日前审查生物基塑料包装的技术与环境表现，之后视情况才可能提出立法。现行法规没有生物基含量的目标、阈值、检测、标签或文件要求，2028 年是审查日、不是合规日。注意两点：生物基塑料不计入第 7 条再生含量；含生物基的包装照样适用第 5、6、7、10 条等要求，自愿做生物基宣称须另按第 14 条与消费者保护规则核。</span></div>';
+function todayISO(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function gateRefDate(){return $("date").value||todayISO()}
+function syncArticleGates(){
+var ref=gateRefDate(),locked=[];
+ARTICLES.forEach(function(a){
+var box=document.querySelector('[data-art="'+a[0]+'"]'),row=document.querySelector('[data-row="'+a[0]+'"]'),badge=document.querySelector('[data-gate="'+a[0]+'"]');
+if(!box)return;
+var shut="",open="";
+if(a[0]==="11"&&$("reuse").value==="single")shut="一次性包装不适用 · 已锁定";
+else if(ref<a[3])shut="未到适用期 · 已锁定（最早 "+a[3]+"）";
+else open=a[4]?"已过最早日期 · 勾前确认后续法案已生效":"已到适用期";
+box.disabled=!!shut; if(shut){box.checked=false;locked.push(a[0])}
+row.classList.toggle("locked",!!shut);
+badge.textContent=shut||open; badge.className="gate "+(shut?"shut":"open");
+});
+$("gateInfo").innerHTML="<b>门控基准日："+ref+"</b>"+($("date").value?"（取签署日期）":"（未填签署日期，取今天）")+(locked.length?"。当前锁定、不会印入声明：<b>"+locked.join("、")+"</b>。":"。当前没有被锁定的项目。")+"预制未来版本可把签署日期设到适用期之后查看，但不得提前签署或随货投放；第 6(2)–(3)、7、12 条的实际适用日还可能因后续法案推迟而顺延。";
+return locked;
+}
+
+var L={
+en:{t:"EU Declaration of Conformity",sub:"Packaging — Regulation (EU) 2025/40, Article 39 and Annex VIII",no:"No.",p1:"Unique identification of the packaging",p2:"Name and address of the manufacturer and, where applicable, the manufacturer's authorised representative",mfr:"Manufacturer",rep:"Authorised representative (Article 17)",contact:"Electronic contact",p3:"This declaration of conformity is issued under the sole responsibility of the manufacturer.",p4:"Object of the declaration (identification of the packaging allowing traceability)",desc:"Description of the packaging",cat:"Packaging category",dim:"Dimensions",batch:"Batch / serial",sku:"Related products / SKUs",comp:"Component",mat:"Material",wt:"Weight / share",ev:"Supplier / evidence reference",p5:"The object of the declaration referred to in point 4 is in conformity with the relevant Union harmonisation legislation:",demo:"Fulfilment of the applicable requirements laid down in or pursuant to Articles 5 to 12 of Regulation (EU) 2025/40 has been demonstrated",arts:"applicable Articles demonstrated",p6:"References to the relevant harmonised standards or common specifications used, or to the other technical specifications in relation to which conformity is declared",p7:"Notified body",na:"Not applicable — internal production control (Module A, Annex VII); no notified body was involved.",p8:"Additional information",tech:"Technical documentation reference",epr:"EPR registration No(s)",signed:"Signed for and on behalf of",place:"Place and date of issue",namef:"Name and function",sig:"Signature",cats:{sales:"Sales packaging",grouped:"Grouped packaging",transport:"Transport packaging",service:"Service packaging",primary:"Primary production packaging"},reuse:{single:"Single-use packaging",reusable:"Reusable packaging"}},
+de:{t:"EU-Konformitätserklärung",sub:"Verpackung — Verordnung (EU) 2025/40, Artikel 39 und Anhang VIII",no:"Nr.",p1:"Eindeutige Kennzeichnung der Verpackung",p2:"Name und Anschrift des Herstellers und gegebenenfalls seines Bevollmächtigten",mfr:"Hersteller",rep:"Bevollmächtigter (Artikel 17)",contact:"Elektronische Kontaktadresse",p3:"Diese Konformitätserklärung wird unter der alleinigen Verantwortung des Herstellers ausgestellt.",p4:"Gegenstand der Erklärung (Kennzeichnung der Verpackung zur Rückverfolgbarkeit)",desc:"Beschreibung der Verpackung",cat:"Verpackungskategorie",dim:"Abmessungen",batch:"Charge / Seriennummer",sku:"Zugehörige Produkte / SKUs",comp:"Bestandteil",mat:"Material",wt:"Gewicht / Anteil",ev:"Lieferant / Nachweis",p5:"Der unter Nummer 4 beschriebene Gegenstand der Erklärung ist konform mit den einschlägigen Harmonisierungsrechtsvorschriften der Union:",demo:"Die Erfüllung der anwendbaren Anforderungen der Artikel 5 bis 12 der Verordnung (EU) 2025/40 bzw. der aufgrund dieser Artikel erlassenen Anforderungen wurde nachgewiesen",arts:"nachgewiesene anwendbare Artikel",p6:"Verweise auf die einschlägigen harmonisierten Normen oder gemeinsamen Spezifikationen oder auf die anderen technischen Spezifikationen, in Bezug auf die die Konformität erklärt wird",p7:"Notifizierte Stelle",na:"Nicht zutreffend — interne Fertigungskontrolle (Modul A, Anhang VII); keine notifizierte Stelle beteiligt.",p8:"Zusätzliche Angaben",tech:"Referenz der technischen Dokumentation",epr:"EPR-Registrierungsnummer(n)",signed:"Unterzeichnet für und im Namen von",place:"Ort und Datum der Ausstellung",namef:"Name und Funktion",sig:"Unterschrift",cats:{sales:"Verkaufsverpackung",grouped:"Umverpackung",transport:"Transportverpackung",service:"Serviceverpackung",primary:"Verpackung der Primärproduktion"},reuse:{single:"Einwegverpackung",reusable:"Wiederverwendbare Verpackung"}},
+fr:{t:"Déclaration UE de conformité",sub:"Emballage — Règlement (UE) 2025/40, article 39 et annexe VIII",no:"N°",p1:"Identification unique de l'emballage",p2:"Nom et adresse du fabricant et, le cas échéant, de son mandataire",mfr:"Fabricant",rep:"Mandataire (article 17)",contact:"Contact électronique",p3:"La présente déclaration de conformité est établie sous la seule responsabilité du fabricant.",p4:"Objet de la déclaration (identification de l'emballage permettant sa traçabilité)",desc:"Description de l'emballage",cat:"Catégorie d'emballage",dim:"Dimensions",batch:"Lot / numéro de série",sku:"Produits / SKU associés",comp:"Composant",mat:"Matériau",wt:"Poids / part",ev:"Fournisseur / référence de preuve",p5:"L'objet de la déclaration visé au point 4 est conforme à la législation d'harmonisation de l'Union applicable :",demo:"Il a été démontré que les exigences applicables prévues aux articles 5 à 12 du règlement (UE) 2025/40, ou en vertu de ceux-ci, sont remplies",arts:"articles applicables démontrés",p6:"Références des normes harmonisées ou des spécifications communes pertinentes utilisées, ou des autres spécifications techniques par rapport auxquelles la conformité est déclarée",p7:"Organisme notifié",na:"Sans objet — contrôle interne de la production (module A, annexe VII) ; aucun organisme notifié n'est intervenu.",p8:"Informations complémentaires",tech:"Référence de la documentation technique",epr:"Numéro(s) d'enregistrement REP",signed:"Signé pour et au nom de",place:"Lieu et date d'établissement",namef:"Nom et fonction",sig:"Signature",cats:{sales:"Emballage de vente",grouped:"Emballage groupé",transport:"Emballage de transport",service:"Emballage de service",primary:"Emballage de production primaire"},reuse:{single:"Emballage à usage unique",reusable:"Emballage réutilisable"}},
+it:{t:"Dichiarazione di conformità UE",sub:"Imballaggio — Regolamento (UE) 2025/40, articolo 39 e allegato VIII",no:"N.",p1:"Identificazione univoca dell'imballaggio",p2:"Nome e indirizzo del fabbricante e, se del caso, del suo rappresentante autorizzato",mfr:"Fabbricante",rep:"Rappresentante autorizzato (articolo 17)",contact:"Contatto elettronico",p3:"La presente dichiarazione di conformità è rilasciata sotto l'esclusiva responsabilità del fabbricante.",p4:"Oggetto della dichiarazione (identificazione dell'imballaggio che ne consente la tracciabilità)",desc:"Descrizione dell'imballaggio",cat:"Categoria di imballaggio",dim:"Dimensioni",batch:"Lotto / numero di serie",sku:"Prodotti / SKU correlati",comp:"Componente",mat:"Materiale",wt:"Peso / quota",ev:"Fornitore / riferimento probatorio",p5:"L'oggetto della dichiarazione di cui al punto 4 è conforme alla pertinente normativa di armonizzazione dell'Unione:",demo:"È stato dimostrato il soddisfacimento dei requisiti applicabili stabiliti dagli articoli da 5 a 12 del regolamento (UE) 2025/40 o a norma degli stessi",arts:"articoli applicabili dimostrati",p6:"Riferimenti alle pertinenti norme armonizzate o specifiche comuni utilizzate, o alle altre specifiche tecniche in relazione alle quali è dichiarata la conformità",p7:"Organismo notificato",na:"Non applicabile — controllo interno della produzione (modulo A, allegato VII); nessun organismo notificato è intervenuto.",p8:"Informazioni supplementari",tech:"Riferimento della documentazione tecnica",epr:"Numero/i di registrazione EPR",signed:"Firmato per conto di",place:"Luogo e data del rilascio",namef:"Nome e funzione",sig:"Firma",cats:{sales:"Imballaggio per la vendita",grouped:"Imballaggio multiplo",transport:"Imballaggio per il trasporto",service:"Imballaggio di servizio",primary:"Imballaggio della produzione primaria"},reuse:{single:"Imballaggio monouso",reusable:"Imballaggio riutilizzabile"}},
+es:{t:"Declaración UE de conformidad",sub:"Envase — Reglamento (UE) 2025/40, artículo 39 y anexo VIII",no:"N.º",p1:"Identificación única del envase",p2:"Nombre y dirección del fabricante y, en su caso, de su representante autorizado",mfr:"Fabricante",rep:"Representante autorizado (artículo 17)",contact:"Contacto electrónico",p3:"La presente declaración de conformidad se expide bajo la exclusiva responsabilidad del fabricante.",p4:"Objeto de la declaración (identificación del envase que permite su trazabilidad)",desc:"Descripción del envase",cat:"Categoría de envase",dim:"Dimensiones",batch:"Lote / número de serie",sku:"Productos / SKU relacionados",comp:"Componente",mat:"Material",wt:"Peso / proporción",ev:"Proveedor / referencia de prueba",p5:"El objeto de la declaración mencionado en el punto 4 es conforme con la legislación de armonización de la Unión pertinente:",demo:"Se ha demostrado el cumplimiento de los requisitos aplicables establecidos en los artículos 5 a 12 del Reglamento (UE) 2025/40, o en virtud de los mismos",arts:"artículos aplicables demostrados",p6:"Referencias a las normas armonizadas o especificaciones comunes pertinentes utilizadas, o a las demás especificaciones técnicas respecto de las cuales se declara la conformidad",p7:"Organismo notificado",na:"No aplicable — control interno de la producción (módulo A, anexo VII); no ha intervenido ningún organismo notificado.",p8:"Información adicional",tech:"Referencia de la documentación técnica",epr:"N.º de registro RAP",signed:"Firmado por y en nombre de",place:"Lugar y fecha de expedición",namef:"Nombre y cargo",sig:"Firma",cats:{sales:"Envase de venta",grouped:"Envase agrupado",transport:"Envase de transporte",service:"Envase de servicio",primary:"Envase de producción primaria"},reuse:{single:"Envase de un solo uso",reusable:"Envase reutilizable"}},
+nl:{t:"EU-conformiteitsverklaring",sub:"Verpakking — Verordening (EU) 2025/40, artikel 39 en bijlage VIII",no:"Nr.",p1:"Unieke identificatie van de verpakking",p2:"Naam en adres van de fabrikant en, indien van toepassing, van zijn gemachtigde",mfr:"Fabrikant",rep:"Gemachtigde (artikel 17)",contact:"Elektronisch contactadres",p3:"Deze conformiteitsverklaring wordt verstrekt onder de uitsluitende verantwoordelijkheid van de fabrikant.",p4:"Voorwerp van de verklaring (identificatie van de verpakking die traceerbaarheid mogelijk maakt)",desc:"Beschrijving van de verpakking",cat:"Verpakkingscategorie",dim:"Afmetingen",batch:"Partij / serienummer",sku:"Gerelateerde producten / SKU's",comp:"Onderdeel",mat:"Materiaal",wt:"Gewicht / aandeel",ev:"Leverancier / bewijsreferentie",p5:"Het in punt 4 bedoelde voorwerp van de verklaring is in overeenstemming met de relevante harmonisatiewetgeving van de Unie:",demo:"Er is aangetoond dat is voldaan aan de toepasselijke eisen die zijn vastgesteld in of krachtens de artikelen 5 tot en met 12 van Verordening (EU) 2025/40",arts:"aangetoonde toepasselijke artikelen",p6:"Verwijzingen naar de relevante geharmoniseerde normen of gemeenschappelijke specificaties die zijn gebruikt, of naar de andere technische specificaties ten aanzien waarvan de conformiteit wordt verklaard",p7:"Aangemelde instantie",na:"Niet van toepassing — interne productiecontrole (module A, bijlage VII); er was geen aangemelde instantie bij betrokken.",p8:"Aanvullende informatie",tech:"Referentie van de technische documentatie",epr:"UPV-registratienummer(s)",signed:"Ondertekend voor en namens",place:"Plaats en datum van afgifte",namef:"Naam en functie",sig:"Handtekening",cats:{sales:"Verkoopverpakking",grouped:"Verzamelverpakking",transport:"Transportverpakking",service:"Dienstverpakking",primary:"Verpakking van primaire productie"},reuse:{single:"Wegwerpverpakking",reusable:"Herbruikbare verpakking"}},
+pl:{t:"Deklaracja zgodności UE",sub:"Opakowanie — Rozporządzenie (UE) 2025/40, art. 39 i załącznik VIII",no:"Nr",p1:"Niepowtarzalna identyfikacja opakowania",p2:"Nazwa i adres producenta oraz, w stosownych przypadkach, jego upoważnionego przedstawiciela",mfr:"Producent",rep:"Upoważniony przedstawiciel (art. 17)",contact:"Kontakt elektroniczny",p3:"Niniejsza deklaracja zgodności została wydana na wyłączną odpowiedzialność producenta.",p4:"Przedmiot deklaracji (identyfikacja opakowania umożliwiająca jego identyfikowalność)",desc:"Opis opakowania",cat:"Kategoria opakowania",dim:"Wymiary",batch:"Partia / numer seryjny",sku:"Powiązane produkty / SKU",comp:"Element",mat:"Materiał",wt:"Masa / udział",ev:"Dostawca / odniesienie do dowodu",p5:"Przedmiot deklaracji, o którym mowa w pkt 4, jest zgodny z odpowiednimi przepisami harmonizacyjnymi Unii:",demo:"Wykazano spełnienie mających zastosowanie wymogów określonych w art. 5–12 rozporządzenia (UE) 2025/40 lub na ich podstawie",arts:"wykazane mające zastosowanie artykuły",p6:"Odniesienia do odpowiednich norm zharmonizowanych lub wspólnych specyfikacji, które zastosowano, lub do innych specyfikacji technicznych, w odniesieniu do których deklarowana jest zgodność",p7:"Jednostka notyfikowana",na:"Nie dotyczy — wewnętrzna kontrola produkcji (moduł A, załącznik VII); żadna jednostka notyfikowana nie brała udziału.",p8:"Informacje dodatkowe",tech:"Odniesienie do dokumentacji technicznej",epr:"Numer(y) rejestracji ROP",signed:"Podpisano w imieniu",place:"Miejsce i data wydania",namef:"Imię i nazwisko oraz funkcja",sig:"Podpis",cats:{sales:"Opakowanie jednostkowe",grouped:"Opakowanie zbiorcze",transport:"Opakowanie transportowe",service:"Opakowanie usługowe",primary:"Opakowanie produkcji podstawowej"},reuse:{single:"Opakowanie jednorazowe",reusable:"Opakowanie wielokrotnego użytku"}}
+};
+
+var FIELDS=["declNo","packId","idType","mfrName","mfrAddress","mfrContact","repName","repAddress","roleScenario","roleModify","roleMicro","role","category","reuse","description","dimensions","batch","skus","country","lang","otherActs","standards","notifiedMode","notified","techRef","epr","additional","place","date","signName","signFunc","trademark","impName","impAddress","qrUrl"];
+var LABELS={declNo:"声明编号",packId:"包装唯一标识",mfrName:"制造商名称",mfrAddress:"制造商地址",description:"包装描述",standards:"协调标准/技术规范",place:"签署地点",date:"签署日期",signName:"签署人姓名",signFunc:"职务"};
+
+function addMat(m){m=m||{};var d=document.createElement("div");d.className="mat";
+d.innerHTML='<div class="row2"><input type="text" data-k="component" placeholder="组件，如箱体" value="'+esc(m.component||"")+'"><input type="text" data-k="material" placeholder="材料，如 corrugated board" value="'+esc(m.material||"")+'"></div><div class="row2" style="margin-top:8px"><input type="text" data-k="weight" placeholder="重量/占比，如 182 g" value="'+esc(m.weight||"")+'"><input type="text" data-k="evidence" placeholder="供应商/证据编号" value="'+esc(m.evidence||"")+'"></div><button class="btn2" style="margin-top:8px;min-height:36px;padding:5px 12px" onclick="this.parentNode.remove();render()">删除此行</button>';
+d.querySelectorAll("input").forEach(function(i){i.addEventListener("input",render)});$("materials").appendChild(d)}
+function mats(){return Array.prototype.map.call(document.querySelectorAll("#materials .mat"),function(d){var o={};d.querySelectorAll("input[data-k]").forEach(function(i){o[i.dataset.k]=i.value.trim()});return o}).filter(function(m){return m.component||m.material||m.weight||m.evidence})}
+function state(){var o={};FIELDS.forEach(function(f){o[f]=$(f).value});o.materials=mats();o.articles=Array.prototype.map.call(document.querySelectorAll("[data-art]:checked"),function(c){return c.dataset.art});return o}
+function apply(o){if(!o)return[];var done=[];
+FIELDS.forEach(function(f){if(o[f]!=null&&o[f]!==""){$(f).value=o[f];if($(f).value===String(o[f])||$(f).tagName!=="SELECT")done.push(f)}});
+if(Array.isArray(o.materials)&&o.materials.length){$("materials").innerHTML="";o.materials.forEach(addMat);done.push("materials")}
+if(Array.isArray(o.articles)){var arts=o.articles.map(String).filter(function(a){return a!=="6"&&a!=="8"});document.querySelectorAll("[data-art]").forEach(function(c){c.checked=arts.indexOf(c.dataset.art)>-1});done.push("articles");if(arts.length!==o.articles.length)done.push("旧版第 6/8 条勾选已按新门控移除，请按 6(1) 与第 8 条说明重核")}
+syncCountry(false);render();return done}
+
+function v(id){return $(id).value.trim()}
+function val(s){return s?'<span class="val">'+esc(s)+'</span>':'<span class="empty">[ — ]</span>'}
+var _roleKey=null;
+function deriveRole(){
+var sc=$("roleScenario").value,mod=$("roleModify").value,micro=$("roleMicro").value,out=null;
+if(!sc){$("roleResult").innerHTML="";_roleKey=null;return}
+if(sc==="brand")out=micro==="yes"?["supplier","<b>初步结论：微型企业例外可能适用——同成员国的包装供应商被视为制造商。</b>先核对第 3(1)(13) 条两项条件与供应商所在地再定稿；下方制造商栏按核对后的制造商填，不要默认填本企业。"]:["mfr","<b>初步结论：本企业是制造商，由本企业签声明。</b>工厂是别人不改变这一点——包装以本企业名义/商标投放。下方制造商栏填本企业；向代工厂与材料供应商索取第 16 条书面信息进技术文件，口头保证不够。"];
+else if(sc==="own")out=["mfr","<b>初步结论：本企业是制造商，由本企业签声明。</b>下方制造商栏填本企业；完成附件 VII 合格评定后才签。中国自有品牌出口欧盟也属此类：欧盟进口商负责核查并保存声明副本，但声明仍是本企业的。"];
+else if(sc==="oem")out=mod==="yes"?["mfr","<b>初步结论：虽为代工，但以自己名义投放或改动影响符合性，按第 21 条以制造商论。</b>请人工复核改动范围后再签。"]:["supplier","<b>初步结论：本企业通常是供应商，客户品牌方才是制造商、由客户签声明。</b>不要以本企业名义替客户签欧盟符合性声明；本企业要做的是按第 16 条给客户提供材料、物质与设计等书面信息。若用本工具帮客户起草，下方制造商栏填客户品牌方，签署人也须是客户一方。"];
+else if(sc==="empty")out=micro==="yes"?["mfr","<b>初步结论：品牌方是微型企业且与本企业在同一成员国时，本企业可能被视为制造商。</b>核对第 3(1)(13) 条条件后再决定谁签。"]:["supplier","<b>初步结论：本企业是包装/材料供应商。</b>声明由把包装或带包装产品以自己名义投放的制造商出具；本企业按第 16 条提供书面信息。若空包装本身以本企业名义作为包装投放市场，则可能转为制造商，请人工复核。"];
+else if(sc==="import")out=mod==="yes"?["mfr","<b>初步结论：进口后以自己名义/商标投放，或改动影响符合性，按第 21 条以制造商论，由本企业签。</b>"]:["imp","<b>初步结论：本企业是进口商，不自己出具声明。</b>投放前确保欧盟外制造商已完成合格评定与声明、保存副本，并履行第 18 条进口商标识；下方制造商栏填欧盟外实际制造商（品牌方），不是本企业。"];
+else if(sc==="distribute")out=mod==="yes"?["mfr","<b>初步结论：以自己名义/商标投放或改动影响符合性，按第 21 条以制造商论。</b>"]:["dist","<b>初步结论：本企业是分销商。</b>以核查义务为主：确认制造商/进口商已履行评定、声明与标识义务，不自己签声明。"];
+if(out){var key=sc+"|"+mod+"|"+micro;if(key!==_roleKey){$("role").value=out[0];_roleKey=key}$("roleResult").innerHTML=out[1]+'<div style="color:var(--muted);font-size:13px;margin-top:6px">EPR「生产者」是另一套角色（注册、申报、付费），可与上面角色重叠，不决定谁签声明。以上为初步分流，供应链有贴牌、改包、微型企业或多国投放时请人工复核。</div>'}
+}
+function render(){
+syncArticleGates();deriveRole();
+var t=L[$("lang").value]||L.en, s=state();
+$("notifiedWrap").classList.toggle("hidden",s.notifiedMode!=="yes");
+var rh={mfr:"您是出具声明的一方：完成附件 VII 合格评定、签署并保存声明与技术文件。",imp:"进口商须确保欧盟外制造商已完成评定与声明并保存副本；以自己名义投放或改变包装时按制造商论——下方制造商栏填实际制造商。",dist:"分销商通常不自己出具声明，而是核查制造商/进口商已履行义务；以自己名义投放时按制造商论。",prod:"生产者是 EPR 注册与付费角色，不等于声明签署人；声明仍由制造商出具。",supplier:"供应商按第 16 条向制造商提供书面信息，不以自己名义签这份声明；下方制造商栏填品牌方/实际制造商。"};
+$("roleHint").textContent=rh[s.role]||"";
+var ms=s.materials, table="";
+if(ms.length)table='<table><tr><th>'+t.comp+'</th><th>'+t.mat+'</th><th>'+t.wt+'</th><th>'+t.ev+'</th></tr>'+ms.map(function(m){return '<tr><td>'+esc(m.component)+'</td><td>'+esc(m.material)+'</td><td>'+esc(m.weight)+'</td><td>'+esc(m.evidence)+'</td></tr>'}).join("")+'</table>';
+var catLine=[s.category?t.cats[s.category]:"",s.reuse?t.reuse[s.reuse]:""].filter(Boolean).join(" · ");
+var extra4="";
+if(catLine)extra4+='<div>'+t.cat+': '+esc(catLine)+'</div>';
+if(s.dimensions)extra4+='<div>'+t.dim+': '+esc(s.dimensions)+'</div>';
+if(s.batch)extra4+='<div>'+t.batch+': '+esc(s.batch)+'</div>';
+if(s.skus)extra4+='<div>'+t.sku+': <span class="val">'+esc(s.skus)+'</span></div>';
+var add8="";
+if(s.techRef)add8+='<div>'+t.tech+': '+esc(s.techRef)+'</div>';
+if(s.epr)add8+='<div>'+t.epr+': '+esc(s.epr)+'</div>';
+if(s.additional)add8+='<div class="val">'+esc(s.additional)+'</div>';
+$("paper").innerHTML=
+'<h2>'+t.t+' '+t.no+' '+esc(s.declNo||"—")+'</h2><div class="sub">'+t.sub+'</div>'+
+'<div class="pt"><span class="lab">1. '+t.p1+':</span> '+val(s.packId)+(s.idType?' ('+esc(s.idType)+')':'')+'</div>'+
+'<div class="pt"><span class="lab">2. '+t.p2+':</span><div>'+t.mfr+': '+val(s.mfrName)+'</div><div class="val">'+esc(s.mfrAddress)+'</div>'+(s.mfrContact?'<div>'+t.contact+': '+esc(s.mfrContact)+'</div>':'')+(s.repName?'<div>'+t.rep+': '+esc(s.repName)+(s.repAddress?', '+esc(s.repAddress):'')+'</div>':'')+'</div>'+
+'<div class="pt"><span class="lab">3.</span> '+t.p3+'</div>'+
+'<div class="pt"><span class="lab">4. '+t.p4+':</span><div>'+t.desc+': '+val(s.description)+'</div>'+extra4+table+'</div>'+
+'<div class="pt"><span class="lab">5.</span> '+t.p5+'<div>Regulation (EU) 2025/40 on packaging and packaging waste (PPWR)</div>'+(s.otherActs?'<div class="val">'+esc(s.otherActs)+'</div>':'')+'<div>'+t.demo+(s.articles.length?' ('+t.arts+': '+s.articles.join(", ")+')':'')+'.</div></div>'+
+'<div class="pt"><span class="lab">6. '+t.p6+':</span><div>'+val(s.standards)+'</div></div>'+
+'<div class="pt"><span class="lab">7. '+t.p7+':</span> '+(s.notifiedMode==="yes"?val(s.notified):t.na)+'</div>'+
+'<div class="pt"><span class="lab">8. '+t.p8+':</span>'+(add8||' —')+'</div>'+
+'<div class="sig"><div><div>'+t.signed+':</div><b>'+esc(s.mfrName||"—")+'</b><div style="margin-top:14px">'+t.place+':</div><div>'+esc(s.place||"—")+(s.date?', '+esc(s.date):'')+'</div></div>'+
+'<div><div>'+t.namef+':</div><div>'+esc(s.signName||"—")+(s.signFunc?' — '+esc(s.signFunc):'')+'</div><div class="sigline"></div><div style="font-size:12px;color:#444">'+t.sig+'</div></div></div>';
+validate(s);renderLabels(true);
+}
+function missing(s){s=s||state();var m=Object.keys(LABELS).filter(function(f){return !String(s[f]||"").trim()});
+if(s.notifiedMode==="yes"&&!s.notified.trim())m.push("notified");return m}
+function validate(s){
+var m=missing(s),warn=[];
+if(!s.articles.length)warn.push("尚未勾选任何已证实的第 5–12 条适用要求");
+if(s.articles.some(function(a){return["6(2)–(3)","7","12"].indexOf(a)>-1}))warn.push("勾选了适用日取决于后续授权/实施法案的项目（第 6(2)–(3)/7/12 条）：已过最早日期不等于已适用，请确认法案已生效且评定方法已定");
+if(s.date&&s.date>todayISO())warn.push("签署日期在未来：门控按该日期解锁，仅供预制，不得提前签署或随货投放");
+if(s.date&&s.date<"2026-08-12")warn.push("签署日期早于 2026 年 8 月 12 日，PPWR 尚未全面适用，第 5–12 条项目均已锁定");
+if(s.role==="supplier")warn.push("分流为供应商：这份声明应由品牌方/制造商签署，本企业提供第 16 条书面信息，不要以本企业名义签");
+if(s.role==="imp"||s.role==="dist")warn.push("分流为进口商/分销商：声明由制造商出具，本企业核查并保存副本；确认制造商栏填的不是本企业");
+if(!s.roleScenario&&!s.role)warn.push("尚未做角色分流：先确认谁是制造商、谁来签，再定稿制造商栏");
+if(s.reuse==="reusable"&&s.articles.indexOf("11")<0)warn.push("可重复使用包装通常应评定第 11 条");
+if(s.reuse==="single"&&s.articles.indexOf("11")>-1)warn.push("一次性包装不应声明第 11 条");
+if(!s.materials.length)warn.push("未填组成部分与材料，追溯性较弱");
+if(/1342[7-9]|1343[0-2]/.test(s.standards))warn.push("技术规范中出现 EN 13427–13432：旧指令标准不自动给 PPWR 带来符合性推定，请说明实际评定依据");
+var h=m.length?'<div class="bad"><b>还缺 '+m.length+' 项必填：</b></div><ul>'+m.map(function(f){return '<li>'+(LABELS[f]||"公告机构信息")+'</li>'}).join("")+'</ul>':'<div class="ok">附件 VIII 必填项已齐全。</div>';
+if(warn.length)h+='<div style="margin-top:8px"><b>请复核：</b></div><ul>'+warn.map(function(w){return '<li>'+w+'</li>'}).join("")+'</ul>';
+$("validation").innerHTML=h;
+}
+
+/* paste parsing */
+var ALIAS={declNo:["声明编号","declaration no","declaration number","doc no"],packId:["包装编号","包装唯一标识","包装标识","包装规格编号","packaging id","packaging identifier","unique identification"],idType:["标识类型","identifier type"],mfrName:["制造商名称","制造商法定名称","生产者名称","公司名称","manufacturer name","manufacturer"],mfrAddress:["制造商地址","生产者地址","公司地址","manufacturer address","address"],mfrContact:["电子联系方式","电子邮箱","邮箱","联系方式","email","e-mail","electronic contact"],repName:["授权代表名称","授权代表","authorised representative","authorized representative"],repAddress:["授权代表地址","representative address"],description:["包装描述","声明对象","描述","packaging description","description"],dimensions:["尺寸","规格尺寸","dimensions"],batch:["批号","序列号","批号/序列号","batch","serial"],skus:["关联产品","sku","关联sku","产品清单","related products","skus"],otherActs:["其他欧盟法规","其他法规","other union acts","other legislation"],standards:["协调标准","技术规范","标准","harmonised standards","standards","technical specifications"],notified:["公告机构","notified body"],techRef:["技术文件编号","技术文件","technical documentation"],epr:["epr注册号","epr 注册号","lucid","注册号","epr"],additional:["附加信息","additional information"],place:["签署地点","地点","place of issue","place"],date:["签署日期","日期","date of issue","date"],signName:["签署人姓名","签署人","signatory","signed by"],signFunc:["职务","职位","function","title","position"],trademark:["注册商标","商标","trademark"],impName:["进口商名称","进口商","importer name","importer"],impAddress:["进口商地址","importer address"],qrUrl:["二维码链接","链接","url","qr url"]};
+function parsePaste(){
+var raw=$("paste").value.trim();if(!raw){$("parseResult").textContent="请先粘贴客户信息。";return}
+var obj=null;
+try{var j=JSON.parse(raw);if(j&&typeof j==="object")obj=j}catch(e){}
+if(!obj){obj={};var cur=null;
+raw.split(/\r?\n/).forEach(function(line){
+var m=line.match(/^\s*[-*•]?\s*([^:：]{1,40})[:：]\s*(.*)$/);
+if(m){var key=m[1].trim().toLowerCase(),found=null;
+Object.keys(ALIAS).forEach(function(f){if(!found&&ALIAS[f].some(function(a){return key===a.toLowerCase()||key.indexOf(a.toLowerCase())>-1}))found=f});
+if(FIELDS.indexOf(m[1].trim())>-1)found=m[1].trim();
+if(found){cur=found;obj[found]=m[2].trim();return}}
+if(cur&&line.trim())obj[cur]+="\n"+line.trim();
+});
+/* category / reuse / language hints in free text */
+if(/运输包装|transport packaging/i.test(raw))obj.category="transport";
+else if(/销售包装|sales packaging/i.test(raw))obj.category="sales";
+else if(/组合包装|grouped packaging/i.test(raw))obj.category="grouped";
+else if(/服务包装|service packaging/i.test(raw))obj.category="service";
+if(/可重复使用|reusable/i.test(raw)&&!/不可重复/.test(raw))obj.reuse="reusable";
+else if(/一次性|single-use/i.test(raw))obj.reuse="single";
+}
+if(obj.date){var d=String(obj.date).match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);if(d)obj.date=d[1]+"-"+("0"+d[2]).slice(-2)+"-"+("0"+d[3]).slice(-2)}
+var done=apply(obj),m=missing();
+var names={materials:"材料表",articles:"适用条款",category:"包装类别",reuse:"一次性/可重复使用"};
+$("parseResult").innerHTML=done.length?("<b>已自动填写 "+done.length+" 项：</b>"+done.map(function(f){return LABELS[f]||names[f]||f}).join("、")+(m.length?"<br><span class='bad'><b>仍缺：</b>"+m.map(function(f){return LABELS[f]||f}).join("、")+"——请向客户索取，不要代填。</span>":"<br><span class='ok'>必填项已齐全。</span>")):"没有识别到带字段名的信息。请让客户按「字段名：内容」逐行提供，或在聊天里让 Muse 整理成 JSON 再导入。";
+}
+$("jsonFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+r.onload=function(){try{var done=apply(JSON.parse(r.result));$("parseResult").innerHTML="<b>JSON 已导入，填入 "+done.length+" 项。</b>"}catch(err){$("parseResult").textContent="JSON 文件无法解析，请检查格式。"}};r.readAsText(f)});
+
+function save(name,content,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+function exportJSON(){save("ppwr-"+(v("packId")||"declaration")+".json",JSON.stringify(state(),null,2),"application/json");$("parseResult").textContent="JSON 已导出，可发给 Muse 继续整理或下次导入。"}
+function guard(){var m=missing();if(m.length&&!$("draftOk").checked){$("dlMsg").innerHTML="<span class='bad'><b>还缺必填项，未下载。</b>补齐左侧列出的项目，或勾选草稿模式。</span>";return false}$("dlMsg").textContent="";return true}
+function docHTML(){return '<!doctype html><html lang="'+$("lang").value+'"><head><meta charset="utf-8"><title>'+esc(v("declNo")||"EU Declaration of Conformity")+'</title><style>body{font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.55;color:#111;max-width:190mm;margin:15mm auto;padding:0 10mm}h2{text-align:center;font-size:19px;text-transform:uppercase}.sub{text-align:center;color:#444;font-size:12.5px;margin-bottom:22px}.pt{margin:13px 0}.lab{font-weight:700}.val{white-space:pre-wrap}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #999;padding:5px 7px;text-align:left}.sig{margin-top:26px}.sigline{border-bottom:1px solid #111;height:52px;width:70mm}@media print{body{margin:0}}</style></head><body>'+$("paper").innerHTML+'</body></html>'}
+function downloadDoc(){if(guard())save("PPWR-DoC-"+(v("packId")||"draft")+"-"+$("lang").value+".doc",docHTML(),"application/msword")}
+function downloadHTML(){if(guard())save("PPWR-DoC-"+(v("packId")||"draft")+"-"+$("lang").value+".html",docHTML(),"text/html")}
+function copyText(){navigator.clipboard.writeText($("paper").innerText).then(function(){$("dlMsg").textContent="声明纯文本已复制。"})}
+function printMode(k){if(k==="doc"&&!guard())return;if(k==="label"){renderLabels(true);if(!qrState.ok)return}document.body.className="print-"+k;
+document.querySelectorAll(".hero,.alert,.tabs,footer").forEach(function(e){e.classList.add("hidden")});
+if(k==="doc"){$("tab-label").classList.add("hidden");$("tab-evidence").classList.add("hidden");$("tab-decl").classList.remove("hidden");document.querySelectorAll("#tab-decl .no-print").forEach(function(e){e.classList.add("hidden")});$("backBtn").classList.remove("hidden")}
+else{$("tab-decl").classList.add("hidden");$("tab-evidence").classList.add("hidden");$("tab-label").classList.remove("hidden");document.querySelectorAll("#tab-label .no-print").forEach(function(e){e.classList.add("hidden")});$("backBtn2").classList.remove("hidden")}
+window.scrollTo(0,0)}
+function exitPrint(){document.body.className="";document.querySelectorAll(".hidden").forEach(function(e){if(e.id!=="jsonFile")e.classList.remove("hidden")});$("backBtn").classList.add("hidden");$("backBtn2").classList.add("hidden");showTab(document.body.dataset.tab||"decl");render()}
+
+function fillSample(){apply({declNo:"DOC-EXAMPLE-001",packId:"PK-EXAMPLE-BOX-01",idType:"类型 / Type",mfrName:"Example Packaging Co., Ltd. (fictitious)",mfrAddress:"1 Sample Road, 200000 Shanghai, China",mfrContact:"compliance@example.com",category:"transport",reuse:"single",description:"Single-use corrugated board transport box with paper tape, for e-commerce shipment of household goods. Fictitious example only.",dimensions:"320 × 220 × 140 mm",batch:"2026-08",skus:"SKU-EXAMPLE-100, SKU-EXAMPLE-101",country:"de",lang:"de",standards:"Technical specification TS-EXAMPLE-01 (fictitious); supplier material declarations on file.",notifiedMode:"na",techRef:"TF-EXAMPLE-01 v1.0",place:"Shanghai",date:new Date().toISOString().slice(0,10),signName:"A. Example",signFunc:"Managing Director",articles:["5"],materials:[{component:"Box",material:"Corrugated board",weight:"182 g",evidence:"Supplier declaration EX-01"},{component:"Tape",material:"Paper tape",weight:"6 g",evidence:"Supplier declaration EX-02"}]});
+$("parseResult").innerHTML="<b>已填入虚构示例</b>（Example 公司，非真实客户）。正式使用前请清空重填。"}
+function resetAll(){FIELDS.forEach(function(f){$(f).value=f==="lang"?"en":f==="notifiedMode"?"na":""});$("materials").innerHTML="";addMat();
+document.querySelectorAll("[data-art]").forEach(function(c){c.checked=false});$("paste").value="";$("parseResult").textContent="";syncCountry(false);render()}
+
+function syncCountry(setLang){
+var c=COUNTRIES.filter(function(x){return x[1]===$("country").value})[0];
+if(!c||!c[1]){$("langWarn").textContent="";return}
+if(c[2]){if(setLang!==false)$("lang").value=c[2];
+$("langWarn").textContent=c[1]==="be"?"比利时为多语国家：已默认荷兰语，法语区请改选法语，并确认当地要求。":"已按目标国家匹配声明语言；自由文本仍须译成该语言。"}
+else $("langWarn").textContent="该国官方语言不在本工具 7 种固定文本内：第 39(2) 条要求使用该成员国要求的语言，请另行翻译定稿，不要直接提交当前语言版。";
+}
+$("country").addEventListener("change",function(){syncCountry(true);render()});
+FIELDS.forEach(function(f){if(f!=="country")$(f).addEventListener("input",render);$(f).addEventListener("change",render)});
+
+/* label */
+function labelText(){var s=state();return [s.packId,s.trademark||s.mfrName,s.mfrAddress,s.mfrContact,s.impName?("Importer: "+s.impName):"",s.impAddress].filter(Boolean).join("\n")}
+/* QR code is generated locally by the qrcode-generator library inlined above
+   (no network, no CDN). Any failure is surfaced loudly and blocks printing:
+   a blank or missing QR must never reach paper unnoticed. */
+var qrState={ok:false,payload:null,svg:"",modules:0,err:""};
+function makeQr(payload){
+if(qrState.payload===payload)return qrState;
+var st={ok:false,payload:payload,svg:"",modules:0,err:""};
+try{
+if(typeof qrcode!=="function"||!qrcode.stringToBytesFuncs||!qrcode.stringToBytesFuncs["UTF-8"])throw new Error("二维码组件未载入");
+qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];
+var qr=qrcode(0,"M");qr.addData(payload);qr.make();
+var n=qr.getModuleCount(),q=4,d="";
+for(var r=0;r<n;r++){var c=0;while(c<n){if(!qr.isDark(r,c)){c++;continue}var s0=c;while(c<n&&qr.isDark(r,c))c++;d+="M"+(s0+q)+" "+(r+q)+"h"+(c-s0)+"v1h-"+(c-s0)+"z"}}
+if(!n||!d)throw new Error("二维码图案为空");
+st.modules=n;st.ok=true;
+st.svg='<svg class="qr" viewBox="0 0 '+(n+2*q)+' '+(n+2*q)+'" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}catch(e){st.err=String((e&&e.message)||e||"未知错误")}
+qrState=st;return st;
+}
+function qrFailText(){
+var why=/overflow/i.test(qrState.err)?"内容太长，超出了二维码的容量":"生成时出错（"+qrState.err+"）";
+return "二维码生成失败，请勿印刷。"+why+"。请缩短地址等文本，或在「二维码链接」里填一个网址，让二维码只编码链接，然后重新生成；修好之前「打印 / 存 PDF 视图」不会打开。";
+}
+function renderLabels(quiet){
+var s=state(),n=Math.max(1,Math.min(24,parseInt($("labelCopies").value)||6)),sz=$("labelSize").value.split("x");
+var qr=makeQr(v("qrUrl")||labelText()||"PPWR");
+var qrHtml=qr.ok?qr.svg:'<div class="qr qr-fail" role="alert"><span>二维码<br>生成失败<br><b>请勿印刷</b></span></div>';
+var inner='<div><b>'+esc(s.packId||"[Packaging ID]")+'</b><br>'+esc(s.trademark||s.mfrName||"[Manufacturer]")+'<br><span style="white-space:pre-wrap">'+esc(s.mfrAddress)+'</span>'+(s.mfrContact?'<br>'+esc(s.mfrContact):'')+(s.impName?'<br>Importer: '+esc(s.impName)+'<br><span style="white-space:pre-wrap">'+esc(s.impAddress)+'</span>':'')+'</div>';
+var h="";for(var i=0;i<n;i++)h+='<div class="label" style="width:'+sz[0]+'mm;min-height:'+sz[1]+'mm;max-width:100%">'+inner+qrHtml+'</div>';
+$("labels").innerHTML=h;
+var warn=$("qrWarn"),msg=$("labelMsg");
+if(!qr.ok){
+warn.textContent=qrFailText();warn.classList.remove("hidden");
+msg.innerHTML='<span class="bad"><b>'+esc(qrFailText())+'</b></span>';msg.dataset.qrFail="1";
+}else{
+warn.textContent="";warn.classList.add("hidden");
+if(!quiet){msg.dataset.qrFail="";msg.textContent="标签已生成：二维码"+(v("qrUrl")?"指向填写的链接。":"编码识别与联系文本。")+"印刷前请先用手机扫码确认内容无误。"+(qr.modules>=69?"注意：内容较多、图案较密，小尺寸标签可能不易扫描，建议改用二维码链接或加大标签尺寸。":"")}
+else if(msg.dataset.qrFail==="1"){msg.dataset.qrFail="";msg.textContent="二维码已恢复生成。印刷前请先用手机扫码确认内容无误。"}
+}
+}
+function copyLabel(){navigator.clipboard.writeText(labelText()).then(function(){if(qrState.ok)$("labelMsg").textContent="印刷文本已复制，可发给印刷厂。";else $("labelMsg").innerHTML='<span class="bad"><b>印刷文本已复制，但'+esc(qrFailText())+'</b></span>'})}
+["labelSize","labelCopies"].forEach(function(id){$(id).addEventListener("change",function(){renderLabels()})});
+
+function showTab(k){document.body.dataset.tab=k;["decl","label","evidence"].forEach(function(x){$("tab-"+x).classList.toggle("hidden",x!==k);$("t-"+x).setAttribute("aria-selected",x===k)});if(k==="label")renderLabels(true)}
+addMat();render();
+</script>
+</body>
+</html>
